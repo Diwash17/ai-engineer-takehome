@@ -31,6 +31,10 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Load environment variables from .env file
+from dotenv import load_dotenv
+load_dotenv()
+
 ROOT = Path(__file__).parent
 KB_DIR = ROOT / "kb"
 CONVERSATIONS = ROOT / "conversations.jsonl"
@@ -78,7 +82,11 @@ class Provider:
 
             self.name = "openai"
             self.model = os.environ.get("OPENAI_MODEL", OPENAI_MODEL)
-            self._client = OpenAI()
+            base_url = os.environ.get("OPENAI_BASE_URL")
+            if base_url:
+                self._client = OpenAI(base_url=base_url)
+            else:
+                self._client = OpenAI()
         elif requested == "anthropic" or (not requested and has_anthropic):
             if not has_anthropic:
                 sys.exit("PROVIDER=anthropic but ANTHROPIC_API_KEY is not set.")
